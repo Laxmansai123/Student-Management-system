@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Leave Application Submitted</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .container {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+        .header {
+            background-color: #3c8dbc;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+            margin-bottom: 20px;
+        }
+        .details {
+            background-color: #eaeaea;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .footer {
+            font-size: 12px;
+            text-align: center;
+            margin-top: 20px;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>Leave Application Submitted</h2>
+        </div>
+        
+        <p>Dear {{ student.technical.first_name }} {{ student.technical.last_name }},</p>
+        
+        <p>Your leave application has been successfully submitted. Here are the details:</p>
+        
+        <div class="details">
+            <p><strong>Leave Type:</strong> {{ leave_type }}</p>
+            <p><strong>Start Date:</strong> {{ start_date }}</p>
+            <p><strong>End Date:</strong> {{ end_date }}</p>
+            <p><strong>Reason:</strong> {{ leave_report.leave_message }}</p>
+            <p><strong>Status:</strong> Pending Approval</p>
+        </div>
+        
+        <p>Your application will be reviewed by your class advisor. You will receive another email when the status of your application changes.</p>
+        
+        <p>Thank you,<br>
+        Student Management System Team</p>
+        
+        <div class="footer">
+            This is an automated message, please do not reply to this email.
+        </div>
+    </div>
+</body>
+</html>

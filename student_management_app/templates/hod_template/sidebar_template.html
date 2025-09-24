@@ -1,0 +1,180 @@
+{% load static %}
+
+<aside class="main-sidebar sidebar-dark-primary elevation-4">
+      <!-- Brand Logo -->
+      <a href="{% url 'technical_home' %}" class="brand-link">
+        <img src="{% static 'dist/img/TechnicalLTELogo.png' %}" alt="TechnicalLTE Logo" class="brand-image img-circle elevation-3"
+            style="opacity: .8">
+        <span class="brand-text font-weight-light">Amrita University</span>
+      </a>
+
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <!-- Sidebar user panel (optional) -->
+        <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+          <div class="image">
+            <img src="{% static 'dist/img/user2-160x160.jpg' %}" class="img-circle elevation-2" alt="User Image">
+          </div>
+          <div class="info">
+            <a href="{% url 'technical_profile' %}" class="d-block">{{ user.first_name }} {{ user.last_name }}</a>
+          </div>
+        </div>
+
+        <!-- Sidebar Menu -->
+        <nav class="mt-2">
+          <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+            <!-- Add icons to the links using the .nav-icon class
+                with font-awesome or any other icon font library -->
+
+            <li class="nav-item">
+              {% url 'technical_home' as technical_home %}
+              <a href="{{ technical_home }}" class="nav-link {% if request.path == technical_home %} active {% endif %}">
+                <i class="nav-icon fas fa-tachometer-alt"></i>
+                <p>
+                  Home
+                </p>
+              </a>
+            </li>
+
+            <li class="nav-item">
+              {% url 'manage_advisor' as manage_advisor %}
+              <a href="{{ manage_advisor }}" class="nav-link {% if request.path == manage_advisor %} active {% endif %} {% if 'edit_advisor' in request.path %} active {% endif %}">
+                <i class="nav-icon fas fa-chalkboard-teacher"></i>
+                <p>
+                  Manage Advisors
+                </p>
+              </a>
+            </li>
+            
+            <li class="nav-item">
+              {% url 'add_advisor' as add_advisor %}
+              <a href="{{ add_advisor }}" class="nav-link {% if request.path == add_advisor %} active {% endif %}">
+                <i class="nav-icon fas fa-th"></i>
+                <p>
+                  Add Advisor
+                </p>
+              </a>
+            </li>
+
+            <li class="nav-item">
+              {% url 'manage_student' as manage_student %}
+              <a href="{{ manage_student }}" class="nav-link {% if request.path == manage_student %} active {% endif %} {% if 'edit_student' in request.path %} active {% endif %}">
+                <i class="nav-icon fas fa-user-graduate"></i>
+                <p>
+                  Manage Student
+                </p>
+              </a>
+            </li>
+
+            <li class="nav-item">
+              {% url 'add_student' as add_student %}
+              <a href="{{ add_student }}" class="nav-link {% if request.path == add_student %} active {% endif %}">
+                <i class="nav-icon fas fa-th"></i>
+                <p>
+                  Add Student
+                </p>
+              </a>
+            </li>
+
+            <li class="nav-item">
+              {% url 'manage_course' as manage_course %}
+              <a href="{{ manage_course }}" class="nav-link {% if request.path == manage_course %} active {% endif %} {% if 'edit_course' in request.path %} active {% endif %}">
+                <i class="nav-icon fas fa-chalkboard"></i>
+                <p>
+                  Manage Course
+                </p>
+              </a>
+            </li>
+
+            <li class="nav-item">
+            {% url 'add_course' as add_course %}
+              <a href="{{ add_course }}" class="nav-link {% if request.path == add_course %} active {% endif %}">
+                <i class="nav-icon fas fa-th"></i>
+                <p>
+                  Add Course
+                </p>
+              </a>
+            </li>
+
+            <li class="nav-item">
+              {% url 'manage_subject' as manage_subject %}
+              <a href="{{ manage_subject }}" class="nav-link {% if request.path == manage_subject %} active {% endif %} {% if 'edit_subject' in request.path %} active {% endif %}">
+                <i class="nav-icon fas fa-book"></i>
+                <p>
+                  Manage Subject
+                </p>
+              </a>
+            </li>
+
+            <li class="nav-item">
+              {% url 'add_subject' as add_subject %}
+              <a href="{{ add_subject }}" class="nav-link {% if request.path == add_subject %} active {% endif %}">
+                <i class="nav-icon fas fa-th"></i>
+                <p>
+                  Add Subject
+                </p>
+              </a>
+            </li>
+
+
+           
+
+
+            
+
+            <li class="nav-item">
+              {% url 'student_feedback_message' as student_feedback_message %}
+              <a href="{{ student_feedback_message }}" class="nav-link {% if request.path == student_feedback_message %} active {% endif %}">
+                <i class="nav-icon fas fa-th"></i>
+                <p>
+                  Student Feedback
+                </p>
+              </a>
+            </li>
+            
+            <li class="nav-item">
+              {% url 'manage_holidays' as manage_holidays %}
+              {% url 'add_holiday' as add_holiday %}
+              <a href="{{ manage_holidays }}" class="nav-link 
+                {% if request.path == manage_holidays %} active {% endif %}
+                {% if request.path == add_holiday %} active {% endif %}
+                {% if 'edit_holiday' in request.path %} active {% endif %}
+              ">
+                <i class="nav-icon fas fa-calendar"></i>
+                <p>
+                  Manage Holidays
+                </p>
+              </a>
+            </li>
+
+            <li class="nav-item">
+              {% url 'advisor_feedback_message' as advisor_feedback_message %}
+              <a href="{{ advisor_feedback_message }}" class="nav-link {% if request.path == advisor_feedback_message %} active {% endif %}">
+                <i class="nav-icon fas fa-th"></i>
+                <p>
+                  Advisor Feedback
+                </p>
+              </a>
+            </li>
+
+            <li class="nav-item">
+              {% url 'manage_session_year' as manage_session_year %}
+              {% url 'add_session_year' as add_session_year %}
+              <a href="{{ manage_session_year }}" class="nav-link 
+                {% if request.path == manage_session_year %} active {% endif %}
+                {% if request.path == add_session_year %} active {% endif %}
+                {% if 'edit_session_year' in request.path %} active {% endif %}
+              ">
+                <i class="nav-icon fas fa-calendar-alt"></i>
+                <p>
+                  Manage Session Years
+                </p>
+              </a>
+            </li>
+
+          </ul>
+        </nav>
+        <!-- /.sidebar-menu -->
+      </div>
+      <!-- /.sidebar -->
+    </aside>

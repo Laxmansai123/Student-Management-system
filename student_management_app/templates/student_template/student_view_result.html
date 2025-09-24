@@ -1,0 +1,143 @@
+{% extends 'student_template/base_template.html' %}
+
+{% block page_title %}
+    Academic Results
+{% endblock page_title %}
+
+{% block main_content %}
+
+{% load static %}
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card card-primary">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-chart-line mr-2"></i>Academic Results</h3>
+                    </div>
+
+                    <div class="card-body">
+                        {% if student_result %}
+                            <div class="row mb-4">
+                                {% for row in student_result %}
+                                <div class="col-lg-6 col-md-12 mb-4">
+                                    <div class="result-card">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <h5 class="mb-0"><i class="fas fa-book mr-2"></i>{{ row.subject_id.subject_name }}</h5>
+                                            {% if row.subject_exam_marks >= 40 %}
+                                                <span class="status-badge status-approved"><i class="fas fa-check-circle mr-1"></i>Pass</span>
+                                            {% else %}
+                                                <span class="status-badge status-rejected"><i class="fas fa-times-circle mr-1"></i>Fail</span>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        <div class="marks-display">
+                                            <div class="marks-item">
+                                                <div class="marks-value">{{ row.subject_assignment_marks }}</div>
+                                                <div class="marks-total">out of {{ row.subject_assignment_total_marks }}</div>
+                                                <div class="marks-label">Assignment</div>
+                                                <div class="percentage-badge mt-2">{{ row.assignment_percentage }}%</div>
+                                            </div>
+                                            
+                                            <div class="marks-item">
+                                                <div class="marks-value">{{ row.subject_exam_marks }}</div>
+                                                <div class="marks-total">out of {{ row.subject_exam_total_marks }}</div>
+                                                <div class="marks-label">Exam</div>
+                                                <div class="percentage-badge mt-2">{{ row.exam_percentage }}%</div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="progress mt-3">
+                                            <div class="progress-bar" role="progressbar" 
+                                                 style="width: {{ row.exam_percentage }}%" 
+                                                 aria-valuenow="{{ row.exam_percentage }}" 
+                                                 aria-valuemin="0" 
+                                                 aria-valuemax="100">
+                                            </div>
+                                        </div>
+                                        <div class="text-center mt-2">
+                                            <small class="text-muted">Overall: {{ row.exam_percentage }}%</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            
+                            <!-- Summary Table -->
+                            <div class="table-responsive">
+                                <table class="table table-modern">
+                                    <thead>
+                                        <tr>
+                                            <th><i class="fas fa-hashtag mr-1"></i>ID</th>
+                                            <th><i class="fas fa-book mr-1"></i>Subject</th>
+                                            <th><i class="fas fa-clipboard-list mr-1"></i>Assignment</th>
+                                            <th><i class="fas fa-file-alt mr-1"></i>Exam</th>
+                                            <th><i class="fas fa-chart-pie mr-1"></i>Overall</th>
+                                            <th><i class="fas fa-medal mr-1"></i>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for row in student_result %}
+                                        <tr>
+                                            <td><strong>{{ row.id }}</strong></td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <i class="fas fa-book text-primary mr-2"></i>
+                                                    {{ row.subject_id.subject_name }}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="text-center">
+                                                    <strong>{{ row.subject_assignment_marks }}/{{ row.subject_assignment_total_marks }}</strong>
+                                                    <br>
+                                                    <small class="text-muted">{{ row.assignment_percentage }}%</small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="text-center">
+                                                    <strong>{{ row.subject_exam_marks }}/{{ row.subject_exam_total_marks }}</strong>
+                                                    <br>
+                                                    <small class="text-muted">{{ row.exam_percentage }}%</small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="text-center">
+                                                    <div class="percentage-badge">{{ row.exam_percentage }}%</div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                {% if row.subject_exam_marks >= 40 %}
+                                                    <span class="status-badge status-approved">
+                                                        <i class="fas fa-check-circle mr-1"></i>Pass
+                                                    </span>
+                                                {% else %}
+                                                    <span class="status-badge status-rejected">
+                                                        <i class="fas fa-times-circle mr-1"></i>Fail
+                                                    </span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="text-center py-5">
+                                <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                                <h4 class="text-muted">No Results Available</h4>
+                                <p class="text-muted">Your academic results will appear here once they are published by your teachers.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock main_content %}
+
+{% block custom_js %}
+
+{% endblock custom_js %}

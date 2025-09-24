@@ -1,0 +1,253 @@
+{% extends 'student_template/base_template.html' %}
+
+{% block page_title %}
+    Leave Report and Apply for Leave
+{% endblock page_title %}
+
+{% block main_content %}
+
+{% load static %}
+
+<section class="content">
+        <div class="container-fluid">
+
+            <div class="row">
+                <div class="col-md-12">
+                    <!-- general form elements -->
+                    <div class="card card-primary">
+                    <div class="card-header">
+                        <h3 class="card-title">Apply For Leave</h3>
+                    </div>
+                    <!-- /.card-header -->
+
+                                {% comment %} Display Messages {% endcomment %}
+                                {% if messages %}
+                                <div class="form-group">
+                                <div class="col-12">
+                                    {% for message in messages %}
+                                    {% if message.tags == "error" %}
+                                        <div class="alert alert-danger alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                        {{ message }}
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        </div>
+                                    {% elif message.tags == "success" %}
+                                        <div class="alert alert-success alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                        {{ message }}
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                        </div>
+                                    {% endif %}
+                                    {% endfor %}
+                                </div>
+                                </div>
+                                {% endif %}
+                    
+                    <!-- Leave Status Card -->
+                    <div class="card-body">
+                        <div class="alert {% if can_apply_regular_leave %}alert-info{% else %}alert-warning{% endif %}">
+                            <h5><i class="icon fas fa-info"></i> Leave Status for {{ current_month }} {{ current_year }}</h5>
+                            <p>You have used <strong>{{ monthly_cl_od_count }} of {{ monthly_leave_limit }}</strong> allowed Casual/On-Duty leaves this month.</p>
+                            {% if not can_apply_regular_leave %}
+                            <p><strong>Note:</strong> You have reached your monthly limit for Casual and On-Duty leaves. You can only apply for Emergency Leave or Medical Leave now.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                            
+                    <form method="POST" action="{% url 'student_apply_leave_save' %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="card-body">
+                           
+                            <div class="form-group">
+                                <label>Leave Type <span class="text-danger">*</span></label>
+                                <select name="leave_type" id="leave_type" class="form-control" required>
+                                    {% for type_code, type_name in leave_types %}
+                                    <option value="{{ type_code }}" {% if not can_apply_regular_leave and type_code in 'CL,OD' %}disabled{% endif %}>
+                                        {{ type_name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <!-- OD Category, only visible for OD leave type -->
+                            <div class="form-group" id="od_category_div" style="display: none;">
+                                <label>On-Duty Category <span class="text-danger">*</span></label>
+                                <select name="od_category" id="od_category" class="form-control">
+                                    {% for category_code, category_name in od_categories %}
+                                    <option value="{{ category_code }}">{{ category_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label>Start Date <span class="text-danger">*</span></label>
+                                    <input type="date" name="leave_start_date" id="leave_start_date" class="form-control" required />
+                                </div>
+                                
+                                <div class="form-group col-md-6">
+                                    <label>End Date <span class="text-danger">*</span></label>
+                                    <input type="date" name="leave_end_date" id="leave_end_date" class="form-control" required />
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label>Start Time (Optional)</label>
+                                    <input type="time" name="leave_start_time" id="leave_start_time" class="form-control" />
+                                    <small class="form-text text-muted">Leave blank for full day leave</small>
+                                </div>
+                                
+                                <div class="form-group col-md-6">
+                                    <label>End Time (Optional)</label>
+                                    <input type="time" name="leave_end_time" id="leave_end_time" class="form-control" />
+                                    <small class="form-text text-muted">Leave blank for full day leave</small>
+                                </div>
+                            </div>
+                            
+                            <!-- Medical Certificate Upload, only visible for ML leave type -->
+                            <div class="form-group" id="medical_certificate_div" style="display: none;">
+                                <label>Upload Medical Certificate <span class="text-danger">*</span></label>
+                                <input type="file" name="medical_certificate" id="medical_certificate" class="form-control-file" />
+                                <small class="form-text text-muted">
+                                    Please upload hospital/clinic receipts or medical documents as proof. Accepted formats: PDF, JPG, PNG.
+                                </small>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Leave Reason <span class="text-danger">*</span></label>
+                                <textarea name="leave_message" class="form-control" rows="6" placeholder="Please provide detailed information about your leave request" required></textarea>
+                            </div>
+
+                        </div>
+                        <!-- /.card-body -->
+
+                        <div class="card-footer">
+                        <button type="submit" class="btn btn-primary">Apply for Leave</button>
+                        </div>
+
+                    </form>
+
+                    </div>
+                    <!-- /.card -->
+
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card card-success">
+                        <div class="card-header">
+                            <h3 class="card-title">Leave Apply History</h3>
+                        </div>
+
+                        <div class="card-body">
+                           <div class="table-responsive">
+                                <table class="table">
+                                    <thead class="thead-light">
+                                    <tr>
+                                        <th>#ID</th>
+                                        <th>Type</th>
+                                        <th>Dates</th>
+                                        <th>Reason</th>
+                                        <th>Status</th>
+                                        <th>Applied On</th>
+                                    </tr>
+                                    </thead>
+                                    
+                                    {% for leave in leave_data %}
+                                    <tr>
+                                        <td>{{ leave.id }}</td>
+                                        <td>
+                                            {% if leave.leave_type == 'CL' %}Casual Leave
+                                            {% elif leave.leave_type == 'OD' %}On-Duty Leave
+                                                {% if leave.od_category == 'S' %} (Short-term){% elif leave.od_category == 'L' %} (Long-term){% endif %}
+                                            {% elif leave.leave_type == 'ML' %}Medical Leave
+                                            {% elif leave.leave_type == 'EL' %}Emergency Leave
+                                            {% else %}{{ leave.leave_type }}{% endif %}
+                                        </td>
+                                        <td>{{ leave.leave_date }}</td>
+                                        <td>{{ leave.leave_message }}</td>
+                                        <td>
+                                            {% if leave.leave_status == 0 %}
+                                            <span class="badge badge-warning">Pending</span>
+                                            {% elif leave.leave_status == 1 %}
+                                            <span class="badge badge-success">Approved</span>
+                                            {% elif leave.leave_status == 2 %}
+                                            <span class="badge badge-danger">Rejected</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ leave.created_at }}</td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="6" class="text-center">No leave applications found</td>
+                                    </tr>
+                                    {% endfor %}
+                                    
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /.container-fluid -->
+      </section>
+
+  {% endblock main_content %}
+
+{% block custom_js %}
+<script>
+$(document).ready(function() {
+    // Function to handle form display based on leave type
+    function updateFormFields() {
+        var leaveType = $("#leave_type").val();
+        
+        // Handle OD Category visibility
+        if (leaveType === "OD") {
+            $("#od_category_div").show();
+            $("#od_category").prop('required', true);
+        } else {
+            $("#od_category_div").hide();
+            $("#od_category").prop('required', false);
+        }
+        
+        // Handle Medical Certificate visibility
+        if (leaveType === "ML") {
+            $("#medical_certificate_div").show();
+            $("#medical_certificate").prop('required', true);
+        } else {
+            $("#medical_certificate_div").hide();
+            $("#medical_certificate").prop('required', false);
+        }
+    }
+    
+    // Initial call to set up form fields
+    updateFormFields();
+    
+    // Setup event handlers
+    $("#leave_type").change(updateFormFields);
+    
+    // Ensure end date is not before start date
+    $("#leave_start_date").change(function() {
+        var startDate = $(this).val();
+        $("#leave_end_date").attr('min', startDate);
+        
+        // If end date is before start date, update it
+        if ($("#leave_end_date").val() && $("#leave_end_date").val() < startDate) {
+            $("#leave_end_date").val(startDate);
+        }
+    });
+    
+    // Set default end date same as start date if empty
+    $("#leave_start_date").on('input', function() {
+        if (!$("#leave_end_date").val()) {
+            $("#leave_end_date").val($(this).val());
+        }
+    });
+});
+</script>
+{% endblock custom_js %}

@@ -1,0 +1,115 @@
+{% extends 'hod_template/base_template.html' %}
+
+{% block page_title %}
+    Advisor Feedback
+{% endblock page_title %}
+
+{% block main_content %}
+
+{% load static %}
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <!-- general form elements -->
+                <div class="card card-primary">
+                    <div class="card-header">
+                        <h3 class="card-title">Advisor Feedback Messages</h3>
+                    </div>
+                    <!-- /.card-header -->
+                    
+                    <div class="card-body">
+                        {% comment %} Display Messages {% endcomment %}
+                        {% if messages %}
+                        <div class="form-group">
+                            <div class="col-12">
+                                {% for message in messages %}
+                                {% if message.tags == "error" %}
+                                    <div class="alert alert-danger alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                    {{ message }}
+                                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    </div>
+                                {% elif message.tags == "success" %}
+                                    <div class="alert alert-success alert-dismissible fade show" role="alert" style="margin-top: 10px;">
+                                    {{ message }}
+                                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                    </div>
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Advisor Name</th>
+                                    <th>Feedback</th>
+                                    <th>Reply</th>
+                                    <th>Created Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for feedback in feedbacks %}
+                                <tr>
+                                    <td>{{ feedback.id }}</td>
+                                    <td>{{ feedback.advisor_id.technical.first_name }} {{ feedback.advisor_id.technical.last_name }}</td>
+                                    <td>{{ feedback.feedback }}</td>
+                                    <td>{{ feedback.feedback_reply }}</td>
+                                    <td>{{ feedback.created_at }}</td>
+                                    <td>
+                                        <button type="button" class="btn btn-success btn-sm" data-toggle="modal" data-target="#replyModal{{ feedback.id }}">
+                                            Reply
+                                        </button>
+                                    </td>
+                                </tr>
+
+                                <!-- Reply Modal -->
+                                <div class="modal fade" id="replyModal{{ feedback.id }}" tabindex="-1" role="dialog" aria-labelledby="replyModalLabel{{ feedback.id }}" aria-hidden="true">
+                                    <div class="modal-dialog" role="document">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" id="replyModalLabel{{ feedback.id }}">Reply to Feedback</h5>
+                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                    <span aria-hidden="true">&times;</span>
+                                                </button>
+                                            </div>
+                                            <form method="POST" action="{% url 'advisor_feedback_message_reply' %}">
+                                                {% csrf_token %}
+                                                <div class="modal-body">
+                                                    <input type="hidden" name="feedback_id" value="{{ feedback.id }}">
+                                                    <div class="form-group">
+                                                        <label>Feedback Message:</label>
+                                                        <p>{{ feedback.feedback }}</p>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label for="feedback_reply">Your Reply:</label>
+                                                        <textarea class="form-control" name="feedback_reply" rows="4" required>{{ feedback.feedback_reply }}</textarea>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                                    <button type="submit" class="btn btn-primary">Send Reply</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock main_content %}

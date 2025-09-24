@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Monthly Leave Limit Exceeded</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .container {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+        .header {
+            background-color: #ffc107;
+            color: #333;
+            padding: 10px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+            margin-bottom: 20px;
+        }
+        .warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffeeba;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .note {
+            background-color: #e2e3e5;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+        .footer {
+            font-size: 12px;
+            text-align: center;
+            margin-top: 20px;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>Monthly Leave Limit Exceeded</h2>
+        </div>
+        
+        <p>Dear {{ student.technical.first_name }} {{ student.technical.last_name }},</p>
+        
+        <p>This is to inform you that you have reached your monthly limit of 4 leaves (Casual Leave or On-Duty Leave).</p>
+        
+        <div class="warning">
+            <h3>Important Notice:</h3>
+            <p>If you need to take additional leave this month, you must apply for an Emergency Leave (EL) which requires parental approval.</p>
+            <p>Please submit parental approval via email to your class advisor before applying for Emergency Leave.</p>
+        </div>
+        
+        <div class="note">
+            <p><strong>Note:</strong> Medical Leaves (ML) with proper documentation are still available to you and do not count toward your monthly limit.</p>
+        </div>
+        
+        <p>Thank you for your understanding and cooperation.</p>
+        
+        <p>Regards,<br>
+        Student Management System Team</p>
+        
+        <div class="footer">
+            This is an automated message, please do not reply to this email.
+        </div>
+    </div>
+</body>
+</html>

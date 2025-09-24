@@ -1,0 +1,543 @@
+{% extends 'base.html' %}
+{% load static %} 
+
+{% block content %}
+<style>
+  /* Base styles to match TechnicalLTE theme */
+  body, html {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: 'Source Sans Pro', sans-serif;
+    overflow-x: hidden;
+  }
+  
+  .login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  /* Animated background */
+  .particles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+  
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.5;
+    animation: float 15s infinite ease-in-out;
+  }
+  
+  @keyframes float {
+    0% {
+      transform: translateY(0) translateX(0) rotate(0deg);
+      opacity: 0.2;
+    }
+    50% {
+      opacity: 0.8;
+    }
+    100% {
+      transform: translateY(-100px) translateX(100px) rotate(360deg);
+      opacity: 0.2;
+    }
+  }
+  
+  .login-box {
+    width: 100%;
+    max-width: 460px;
+    margin: 20px auto;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 10px;
+    box-shadow: 0 15px 35px rgba(0, 23, 85, 0.15);
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transform: translateY(0);
+    transition: all 0.5s ease;
+    position: relative;
+    z-index: 1;
+    animation: slideUp 0.8s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  }
+  
+  @keyframes slideUp {
+    from { 
+      opacity: 0;
+      transform: translateY(50px);
+    }
+    to { 
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .login-box:hover {
+    box-shadow: 0 20px 40px rgba(0, 23, 85, 0.2);
+    transform: translateY(-5px);
+  }
+  
+  .login-logo {
+    position: relative;
+    background: linear-gradient(135deg, #0068df, #0050b3);
+    padding: 25px 20px;
+    text-align: center;
+    color: white;
+    font-size: 26px;
+    font-weight: 300;
+    overflow: hidden;
+    border-radius: 10px 10px 0 0;
+  }
+  
+  .login-logo:before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 100%);
+    transform: rotate(45deg);
+    animation: sheen 6s infinite;
+  }
+  
+  @keyframes sheen {
+    0%, 100% {
+      transform: translateX(-100%) rotate(45deg);
+    }
+    50% {
+      transform: translateX(100%) rotate(45deg);
+    }
+  }
+  
+  .login-logo a {
+    color: white;
+    text-decoration: none;
+    position: relative;
+  }
+  
+  .login-logo b {
+    font-weight: 700;
+    animation: pulse 2s infinite;
+  }
+  
+  @keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.8; }
+    100% { opacity: 1; }
+  }
+  
+  .card-body {
+    padding: 35px 30px;
+    position: relative;
+  }
+  
+  .user-select {
+    display: flex;
+    margin-bottom: 30px;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    position: relative;
+    z-index: 10;
+  }
+  
+  .user-type-btn {
+    flex: 1;
+    padding: 15px 5px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    position: relative;
+    overflow: hidden;
+    border-right: 1px solid rgba(0,0,0,0.05);
+  }
+  
+  .user-type-btn:last-child {
+    border-right: none;
+  }
+  
+  .user-type-btn i {
+    font-size: 20px;
+    margin-bottom: 10px;
+    transition: all 0.3s ease;
+    position: relative;
+    z-index: 2;
+  }
+  
+  .user-type-btn span {
+    font-size: 15px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    position: relative;
+    z-index: 2;
+    display: block;
+  }
+  
+  .user-type-btn.active {
+    background: #007bff;
+    color: white;
+  }
+  
+  .user-type-btn:not(.active) {
+    color: #6c757d;
+    background: #f8f9fa;
+  }
+  
+  .user-type-btn:not(.active):hover {
+    background: #e9ecef;
+    transform: translateY(-3px);
+  }
+  
+  .user-type-btn:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, rgba(255,255,255,0.1), rgba(255,255,255,0));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  
+  .user-type-btn:hover:before {
+    opacity: 1;
+  }
+  
+  .user-type-btn.active:after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 30%;
+    width: 40%;
+    height: 3px;
+    background: rgba(255,255,255,0.8);
+    border-radius: 10px;
+    animation: glow 2s infinite;
+  }
+  
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 5px rgba(255,255,255,0.8); }
+    50% { box-shadow: 0 0 15px rgba(255,255,255,0.8); }
+  }
+  
+  .input-group {
+    margin-bottom: 25px;
+    position: relative;
+    transition: all 0.3s ease;
+  }
+  
+  .input-group-prepend {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+  }
+  
+  .input-group-text {
+    background: transparent;
+    border: none;
+    color: #adb5bd;
+    transition: all 0.3s ease;
+  }
+  
+  .form-control {
+    height: 50px;
+    width: 100%;
+    padding-left: 45px;
+    padding-right: 15px;
+    border-radius: 8px;
+    border: 1px solid #ced4da;
+    transition: all 0.3s ease;
+    font-size: 15px;
+    background: rgba(255, 255, 255, 0.9);
+    box-sizing: border-box;
+  }
+  
+  .form-control:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.15);
+    background: white;
+  }
+  
+  .form-control:focus + .input-group-prepend .input-group-text {
+    color: #007bff;
+  }
+  
+  .remember-me {
+    display: flex;
+    align-items: center;
+    margin-bottom: 25px;
+  }
+  
+  .remember-me input {
+    margin-right: 8px;
+  }
+  
+  .forgot-password {
+    display: block;
+    text-align: center;
+    margin-top: 20px;
+    color: #007bff;
+    text-decoration: none;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .forgot-password:hover {
+    color: #0056b3;
+  }
+  
+  .forgot-password:after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 1px;
+    bottom: -2px;
+    left: 50%;
+    background: #007bff;
+    transition: all 0.3s ease;
+    transform: translateX(-50%);
+  }
+  
+  .forgot-password:hover:after {
+    width: 100%;
+  }
+  
+  .btn-primary {
+    background: linear-gradient(45deg, #0062cc, #007bff);
+    border: none;
+    padding: 12px 15px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+    display: block;
+    width: 100%;
+    color: white;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 15px rgba(0, 123, 255, 0.2);
+  }
+  
+  .btn-primary:hover {
+    background: linear-gradient(45deg, #005cbf, #0069d9);
+    box-shadow: 0 8px 25px rgba(0, 123, 255, 0.3);
+    transform: translateY(-2px);
+  }
+  
+  .btn-primary:after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, rgba(255,255,255,0), rgba(255,255,255,0.13), rgba(255,255,255,0));
+    transform: rotate(45deg);
+    transition: all 0.3s ease;
+    animation: shine 2.5s infinite;
+  }
+  
+  @keyframes shine {
+    0% {
+      left: -100%;
+    }
+    25%, 100% {
+      left: 100%;
+    }
+  }
+  
+  .alert {
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 20px;
+    animation: fadeInUp 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  @keyframes fadeInUp {
+    from { 
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to { 
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .alert-danger {
+    background-color: #f8d7da;
+    border-left: 4px solid #dc3545;
+    color: #721c24;
+  }
+  
+  .alert:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    animation: pulse-border 2s infinite;
+  }
+  
+  .alert-danger:before {
+    background-color: #dc3545;
+  }
+  
+  @keyframes pulse-border {
+    0% {
+      box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7);
+    }
+    70% {
+      box-shadow: 0 0 0 5px rgba(220, 53, 69, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(220, 53, 69, 0);
+    }
+  }
+</style>
+
+<div class="login-page">
+  <div class="particles">
+    <!-- Create 15 particles with different properties -->
+    <div class="particle" style="width: 80px; height: 80px; top: 15%; left: 10%; background: rgba(0, 123, 255, 0.05); animation-delay: 0s;"></div>
+    <div class="particle" style="width: 70px; height: 70px; top: 25%; left: 20%; background: rgba(0, 123, 255, 0.07); animation-delay: 2s;"></div>
+    <div class="particle" style="width: 60px; height: 60px; top: 60%; left: 5%; background: rgba(0, 123, 255, 0.06); animation-delay: 4s;"></div>
+    <div class="particle" style="width: 120px; height: 120px; top: 80%; left: 15%; background: rgba(0, 123, 255, 0.03); animation-delay: 6s;"></div>
+    <div class="particle" style="width: 100px; height: 100px; top: 55%; left: 30%; background: rgba(0, 123, 255, 0.04); animation-delay: 8s;"></div>
+    <div class="particle" style="width: 60px; height: 60px; top: 35%; left: 60%; background: rgba(0, 123, 255, 0.05); animation-delay: 10s;"></div>
+    <div class="particle" style="width: 90px; height: 90px; top: 10%; left: 75%; background: rgba(0, 123, 255, 0.03); animation-delay: 1s;"></div>
+    <div class="particle" style="width: 75px; height: 75px; top: 40%; left: 80%; background: rgba(0, 123, 255, 0.04); animation-delay: 3s;"></div>
+    <div class="particle" style="width: 110px; height: 110px; top: 85%; left: 70%; background: rgba(0, 123, 255, 0.06); animation-delay: 5s;"></div>
+    <div class="particle" style="width: 85px; height: 85px; top: 70%; left: 90%; background: rgba(0, 123, 255, 0.03); animation-delay: 7s;"></div>
+    <div class="particle" style="width: 50px; height: 50px; top: 5%; left: 40%; background: rgba(0, 123, 255, 0.06); animation-delay: 9s;"></div>
+    <div class="particle" style="width: 65px; height: 65px; top: 30%; left: 50%; background: rgba(0, 123, 255, 0.05); animation-delay: 0.5s;"></div>
+    <div class="particle" style="width: 95px; height: 95px; top: 75%; left: 45%; background: rgba(0, 123, 255, 0.04); animation-delay: 2.5s;"></div>
+    <div class="particle" style="width: 55px; height: 55px; top: 45%; left: 95%; background: rgba(0, 123, 255, 0.05); animation-delay: 4.5s;"></div>
+    <div class="particle" style="width: 75px; height: 75px; top: 20%; left: 85%; background: rgba(0, 123, 255, 0.07); animation-delay: 6.5s;"></div>
+  </div>
+
+  <div class="login-box">
+    <div class="login-logo">
+      <a href="{% url 'login' %}"><b>Leave</b> Management System</a>
+    </div>
+    
+    <div class="card">
+      <div class="card-body">
+        <div class="user-select">
+          <a id="technical-btn" class="user-type-btn" data-user-type="1">
+            <i class="fas fa-cogs"></i>
+            <span>Technical</span>
+          </a>
+          <a id="teacher-btn" class="user-type-btn" data-user-type="2">
+            <i class="fas fa-chalkboard-teacher"></i>
+            <span>Advisor</span>
+          </a>
+          <a id="student-btn" class="user-type-btn" data-user-type="3">
+            <i class="fas fa-user-graduate"></i>
+            <span>Student</span>
+          </a>
+        </div>
+        
+        <form action="{% url 'doLogin' %}" method="POST">
+          {% csrf_token %}
+          <input type="hidden" id="user_type" name="user_type" value="">
+          
+          <div class="input-group">
+            <div class="input-group-prepend">
+              <span class="input-group-text">
+                <i class="fas fa-envelope"></i>
+              </span>
+            </div>
+            <input type="email" class="form-control" placeholder="Email" name="email" required>
+          </div>
+          
+          <div class="input-group">
+            <div class="input-group-prepend">
+              <span class="input-group-text">
+                <i class="fas fa-lock"></i>
+              </span>
+            </div>
+            <input type="password" class="form-control" placeholder="Password" name="password" required>
+          </div>
+          
+          <div class="remember-me">
+            <input type="checkbox" id="remember" name="remember">
+            <label for="remember">Remember me</label>
+          </div>
+          
+          <button type="submit" class="btn-primary">Sign in</button>
+          
+          <a href="#" class="forgot-password">Forgot Password?</a>
+          
+          {% if messages %}
+            {% for message in messages %}
+              {% if message.tags == "error" %}
+                <div class="alert alert-danger">
+                  {{ message }}
+                </div>
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Set default selection to Technical (technical)
+    document.getElementById('technical-btn').classList.add('active');
+    document.getElementById('user_type').value = '1';
+
+    // Add click event listeners to all user type buttons
+    const buttons = document.querySelectorAll('.user-type-btn');
+    buttons.forEach(function(button) {
+      button.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        // Remove active class from all buttons
+        buttons.forEach(function(btn) {
+          btn.classList.remove('active');
+        });
+        
+        // Add active class to clicked button
+        this.classList.add('active');
+        
+        // Set user type in hidden field
+        document.getElementById('user_type').value = this.getAttribute('data-user-type');
+      });
+    });
+  });
+</script>
+{% endblock %}
